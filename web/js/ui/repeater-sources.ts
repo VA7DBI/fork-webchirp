@@ -20,7 +20,8 @@ import {
 } from "../rsgb.ts";
 import { parseRxfRecords, rxfPreferredModes } from "../rxf.ts";
 import type { RxfRecords } from "../rxf.ts";
-import { withRequestTimeout } from "../request-timeout.ts";
+import { OCARC_API_PATH, ocarcRecordsFromWire, parseOcarcWireRecords } from "../ocarc.ts";
+import { REPEATER_REQUEST_TIMEOUT_MS, withRequestTimeout } from "../request-timeout.ts";
 import { TURNSTILE_TOKEN_HEADER } from "../turnstile.ts";
 import { countryDisplayName, flagEmojiFromCountryCode, rememberBounded } from "./format.ts";
 import { trackEvent } from "./analytics.ts";
@@ -1155,6 +1156,107 @@ export function createRepeaterAdapters(
     };
   }
 
+  // OCARC (Okanagan Amateur Radio Club, BC Interior, ocarc.ca/frequencies.json): no query API
+  // at all upstream -- one static JSON array of every repeater, no /meta dictionary, no CORS
+  // headers -- so like RSGB this is a dedicated adapter rather than a remoteDirectoryAdapter
+  // registration, but simpler: no geographic fan-out, just the whole catalogue fetched once
+  // and filtered client-side by mode and operational status. See web/js/ocarc.ts for the wire
+  // parser and why its response needs defensive JSON extraction.
+  function ocarcAdapter(): RepeaterDirectoryAdapter {
+    let cached: Promise<{ records: RepeaterRecord[]; unusable: SkippedRepeater[] }> | null = null;
+
+    async function fetchCatalogue(signal?: AbortSignal) {
+      if (!cached) {
+        cached = (async () => {
+          const body = await withRequestTimeout("OCARC repeater directory", async (innerSignal) => {
+            const response = await fetch(`${OCARC_API_PATH}?all=1`, { signal: innerSignal });
+            if (!response.ok) {
+              throw new Error(`OCARC repeater directory returned HTTP ${response.status}`);
+            }
+            return response.text();
+          }, REPEATER_REQUEST_TIMEOUT_MS, signal);
+          return ocarcRecordsFromWire(parseOcarcWireRecords(body));
+        })();
+        // A failed fetch must not poison the cache for the next query.
+        cached.catch(() => {
+          cached = null;
+        });
+      }
+      return cached;
+    }
+
+    // Reads the status straight off the record's preserved raw wire data (record.raw) rather
+    // than back out of the formatted `remarks` string -- RepeaterRecord has no dedicated status
+    // field, and re-deriving it from free text one way then matching it back out another is
+    // exactly the kind of thing that silently breaks the moment remarksFrom's format changes.
+    function isOperational(record: RepeaterRecord): boolean {
+      const status = String((record.raw as { field_s?: string } | undefined)?.field_s ?? "").trim();
+      return status === "On Air" || status === "On Air*";
+    }
+
+    function filterByForm(
+      { records, unusable }: { records: RepeaterRecord[]; unusable: SkippedRepeater[] },
+      values: QueryValues,
+    ): DirectoryAnswer {
+      const modes = values.modes.length > 0 ? values.modes.map((mode) => mode.toUpperCase()) : null;
+      const filtered = records.filter((record) => {
+        if (values.only && !isOperational(record)) {
+          return false;
+        }
+        if (modes && !record.modes.some((mode) => modes.includes(mode))) {
+          return false;
+        }
+        return true;
+      });
+      return { records: filtered, unusable };
+    }
+
+    return {
+      id: "ocarc",
+      logPrefix: "OCARC",
+      toolbarButton: "channelImportOcarcEl",
+      available: true,
+      // No form field narrows a search enough to matter here -- the whole catalogue is a few
+      // hundred records, cheap to fetch once -- so unlike przemienniki/RepeaterBook/RSGB there
+      // is nothing to require.
+      requires: [],
+      title: "Query the OCARC repeater directory",
+      label: "OCARC",
+      actionLabel: "OCARC",
+      insertLabel: "OCARC",
+      fields: [
+        {
+          kind: "checkboxGroup",
+          key: "modes",
+          label: "Mode",
+          name: "mode",
+          options: ["FM", "DMR", "D-STAR", "Fusion", "P25", "NXDN"].map((mode) => ({
+            value: mode,
+            label: mode,
+            title: mode,
+          })),
+          defaults: [],
+        },
+        { kind: "checkbox", key: "only", label: "Only operational", checked: true },
+      ],
+      loadOptions: null,
+      query: async (values, _purpose, signal) => {
+        const catalogue = await fetchCatalogue(signal);
+        const answer = filterByForm(catalogue, values);
+        return {
+          ...answer,
+          onImported: (inserted) => {
+            trackEvent("repeater_import", {
+              repeater_source: "ocarc",
+              located: "no",
+              result_count: inserted,
+            });
+          },
+        };
+      },
+    };
+  }
+
   // The registered directories, in toolbar order. Adding one is a parser into
   // RepeaterRecord plus an adapter here (see web/js/repeater-record.ts).
   const adapters: RepeaterDirectoryAdapter[] = [
@@ -1188,6 +1290,7 @@ export function createRepeaterAdapters(
       sourceEndpoints: endpoints?.irts,
     }),
     rsgbAdapter(),
+    ocarcAdapter(),
   ];
   return adapters;
 }
