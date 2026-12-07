@@ -1,0 +1,57 @@
+[
+  {
+    "field_callsign": "VE7TST",
+    "field_band": "2 Meters (144-148 MHz)",
+    "field_base_frequency": "146.92",
+    "field_tx_tone": "123.00000 Hz",
+    "field_transmit_offset": "-0.60 MHz",
+    "field_rx_tone": "123.00 Hz",
+    "field_mode_1": "FM Voice",
+    "field_lat_long": "49.35922401,-119.9100101",
+    "field_elevation": "2240",
+    "field_coordinated_by": "Test Amateur Radio Club",
+    "field_s": "On Air",
+    "field_location": "Test Mountain (TARC)",
+    "title_1": "<a href=\"/frequencies/test-mtn\" hreflang=\"en\">Test Mtn</a>",
+    "uuid": "00000000-0000-0000-0000-000000000001",
+    "nid": "1"
+  },
+  {
+    "field_callsign": "VA7TST",
+    "field_band": "70 Centimeters (420-450 MHz)",
+    "field_base_frequency": "443.625",
+    "field_tx_tone": "",
+    "field_transmit_offset": "5.00 MHz",
+    "field_rx_tone": "",
+    "field_mode_1": "DMR, P25, Fusion (C4FM), D-Star",
+    "field_lat_long": "49.45895,-115.63063",
+    "field_elevation": "2210",
+    "field_coordinated_by": "Other",
+    "field_s": "On Air",
+    "field_location": "Test Hill (TEST)",
+    "title_1": "<a href=\"/frequencies/test-hill\" hreflang=\"en\">Test Hill</a>",
+    "uuid": "00000000-0000-0000-0000-000000000002",
+    "nid": "2"
+  },
+  {
+    "field_callsign": "VE7OFF",
+    "field_band": "2 Meters (144-148 MHz)",
+    "field_base_frequency": "147.14",
+    "field_tx_tone": "",
+    "field_transmit_offset": "0.60 MHz",
+    "field_rx_tone": "",
+    "field_mode_1": "FM Voice",
+    "field_lat_long": "50.90127364,-119.63982579",
+    "field_elevation": "1045",
+    "field_coordinated_by": "Other",
+    "field_s": "Off Air",
+    "field_location": "Offline Site",
+    "title_1": "<a href=\"/frequencies/offline-site\" hreflang=\"en\">Offline Site</a>",
+    "uuid": "00000000-0000-0000-0000-000000000003",
+    "nid": "3"
+  }
+]
+#0 Drupal\Core\EventSubscriber\FinishResponseSubscriber->onKernelTerminate()
+Symfony\Component\EventDispatcher\EventDispatcher->dispatch('kernel.terminate', Object)
+Symfony\Component\HttpKernel\HttpKernel->terminate(Object, Object)
+</pre>

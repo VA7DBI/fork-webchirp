@@ -116,6 +116,7 @@ export const REQUIRED_ELEMENTS = {
   repeaterQueryCancelEl: "#repeater-query-cancel",
   repeaterQuerySubmitEl: "#repeater-query-submit",
   channelImportRsgbEl: "#channel-import-rsgb",
+  channelImportOcarcEl: "#channel-import-ocarc",
   repeaterMapTooltipEl: "#repeater-map-tooltip",
   repeaterMapTooltipCoordsEl: "#repeater-map-tooltip-coords",
   repeaterMapTooltipCanvasEl: "#repeater-map-tooltip-canvas",
@@ -204,6 +205,7 @@ export type UiElementTypes = {
   repeaterQueryCancelEl: HTMLButtonElement;
   repeaterQuerySubmitEl: HTMLButtonElement;
   channelImportRsgbEl: HTMLButtonElement;
+  channelImportOcarcEl: HTMLButtonElement;
   repeaterMapCloseEl: HTMLButtonElement;
   importChoiceReplaceEl: HTMLButtonElement;
   importChoiceMergeEl: HTMLButtonElement;

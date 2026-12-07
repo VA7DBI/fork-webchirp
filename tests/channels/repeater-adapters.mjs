@@ -30,6 +30,7 @@ const FIXTURES = {
   repeaterbook: { body: fixture("rxf-repeaterbook.xml"), modes: ["fm"] },
   irts: { body: fixture("rxf-irts.xml"), modes: ["fm"] },
   rsgb: { body: fixture("rsgb-locator.json"), square: "IO82", modes: ["A", "D"] },
+  ocarc: { body: fixture("ocarc.json"), modes: ["FM"] },
 };
 
 // Shrewsbury: inside the RSGB fixture's squares, and as good a centre as any

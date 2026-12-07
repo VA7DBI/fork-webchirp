@@ -25,6 +25,7 @@ function descendants(root) {
 
 const DOM_KEYS = [
   "channelImportPrzemiennikiEl", "channelImportRepeaterbookEl", "channelImportIrtsEl", "channelImportRsgbEl",
+  "channelImportOcarcEl",
   "repeaterQueryModalEl", "repeaterQueryFormEl", "repeaterQueryTitleEl",
   "repeaterQueryGridEl", "repeaterQueryCancelEl", "repeaterQuerySubmitEl",
   "repeaterQueryAttributionEl",
